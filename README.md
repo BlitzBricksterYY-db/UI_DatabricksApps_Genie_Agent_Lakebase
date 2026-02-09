@@ -7,12 +7,14 @@
 [![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://python.org)
 [![Dash](https://img.shields.io/badge/Dash-3.0.2-brightgreen.svg)](https://dash.plotly.com)
 [![Databricks](https://img.shields.io/badge/Databricks-Vector%20Search-orange.svg)](https://databricks.com)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
+[![License](https://img.shields.io/badge/License-Databricks-blue.svg)](#-license)
 
 </div>
 
 ## 📋 Table of Contents
 - [License](#📄-license)
+- [Contributing](#🤝-contributing)
+- [Security](#🔒-security)
 - [What's New](#🆕-whats-new)
 - [Overview](#🎯-overview)
 - [Features](#✨-features)
@@ -26,26 +28,43 @@
 - [Data Pipeline](#🔄-data-pipeline)
 - [API Reference](#📚-api-reference)
 - [Troubleshooting](#🛠️-troubleshooting)
-- [Contributing](#🤝-contributing)
 
 
 ## 📄 License
 
-### MIT License
+This project is licensed under the **Databricks License**. See [LICENSE.md](LICENSE.md) for full details.
 
-This project is provided as a demonstration application for Databricks Genie integration.
+### Key Points
+- **Scope of Use**: Licensed Materials may only be used in connection with Databricks Services
+- **Redistribution**: Permitted with attribution and license inclusion
+- **Modification**: Allowed with proper notice of changes
+- **Termination**: License terminates upon breach or termination of Databricks Services Agreement
 
-#### Usage Rights
-- **Free Use**: This software is provided free of charge for any purpose
-- **Modification**: You may modify and distribute this software
-- **Commercial Use**: Commercial use is permitted
+For complete license terms and conditions, please refer to [LICENSE.md](LICENSE.md).
 
-#### Third-Party Components
-All third-party dependencies maintain their respective licenses.
+---
 
-#### Contact Information
-For inquiries:
-- **Email**: [your-team@your-company.com](mailto:your-team@your-company.com)
+## 🤝 Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
+
+### Quick Start for Contributors
+- Review the [Contributing Guidelines](CONTRIBUTING.md) for development setup and code standards
+- Follow PEP 8 conventions for Python code
+- Include type hints for public functions
+- Test your changes against a Databricks workspace before submitting
+
+For detailed information on the contribution process, code standards, and pull request guidelines, please refer to [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## 🔒 Security
+
+For security vulnerabilities, please see [SECURITY.md](SECURITY.md) for our security policy and reporting process.
+
+**Reporting Security Issues**: Please email bugbounty@databricks.com to report any security vulnerabilities. We will acknowledge receipt and provide regular updates on our progress.
+
+For complete security policy details, please refer to [SECURITY.md](SECURITY.md).
 
 ---
 

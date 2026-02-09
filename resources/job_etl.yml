@@ -1,0 +1,143 @@
+# Databricks Job Resource
+# ETL Pipeline for Question Synthesis
+
+resources:
+  jobs:
+    question_synthesis_etl:
+      name: genai-data-assistant-etl-${bundle.target}
+      description: |
+        ETL pipeline for question synthesis (${bundle.target} environment):
+        1. Enhance table metadata with AI-generated column descriptions
+        2. Synthesize business intelligence questions using LLM (${var.num_synthetic_questions} questions)
+        3. Create and populate vector search index for autocomplete
+      
+      # Tags for organization and filtering
+      tags:
+        project: genai-data-assistant
+        pipeline: question-synthesis
+        environment: ${bundle.target}
+        owner: data-engineering
+      
+      # Schedule: Daily at 2:00 AM EST (initially paused - unpause when ready)
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: "America/New_York"
+        pause_status: PAUSED
+      
+      # Email notifications
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+        no_alert_for_skipped_runs: true
+      
+      # Job execution settings
+      max_concurrent_runs: 1
+      timeout_seconds: 7200  # 2 hours total for all tasks
+      
+      # Cluster configuration for ETL tasks
+      job_clusters:
+        - job_cluster_key: etl-cluster
+          new_cluster:
+            spark_version: "14.3.x-scala2.12"
+            node_type_id: ${var.cluster_node_type}
+            num_workers: ${var.cluster_workers}
+            
+            spark_conf:
+              spark.databricks.cluster.profile: serverless
+              spark.databricks.repl.allowedLanguages: python,sql
+            
+            custom_tags:
+              project: genai-data-assistant
+              component: etl-pipeline
+              environment: ${bundle.target}
+      
+      # ========================================================================
+      # ETL PIPELINE TASKS
+      # ========================================================================
+      
+      tasks:
+        # ────────────────────────────────────────────────────────────────────
+        # TASK 1: Enhance Table Metadata with AI
+        # ────────────────────────────────────────────────────────────────────
+        - task_key: enhance_table_metadata
+          description: "Step 1: Use AI to enhance table column descriptions for better context"
+          
+          job_cluster_key: etl-cluster
+          
+          notebook_task:
+            notebook_path: ${workspace.file_path}/question_synthesis/01_Table_MetaInfo_Update
+            source: WORKSPACE
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              schema_name: ${var.schema_name}
+              table_name: ${var.etl_source_table}
+              destination_table: ${var.etl_source_table}_ai_comment
+          
+          timeout_seconds: 1800  # 30 minutes
+          max_retries: 2
+          min_retry_interval_millis: 60000  # 1 minute between retries
+          retry_on_timeout: true
+        
+        # ────────────────────────────────────────────────────────────────────
+        # TASK 2: Synthesize Questions Using LLM
+        # ────────────────────────────────────────────────────────────────────
+        - task_key: synthesize_questions
+          description: "Step 2: Generate ${var.num_synthetic_questions} synthetic BI questions using LLM"
+          
+          # This task depends on task 1
+          depends_on:
+            - task_key: enhance_table_metadata
+          
+          job_cluster_key: etl-cluster
+          
+          notebook_task:
+            notebook_path: ${workspace.file_path}/question_synthesis/02_Synthesize_Questions
+            source: WORKSPACE
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              schema_name: ${var.schema_name}
+              table_name: ${var.etl_source_table}_ai_comment
+          
+          timeout_seconds: 3600  # 60 minutes
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          retry_on_timeout: true
+          
+          # Python libraries needed for this task
+          libraries:
+            - pypi:
+                package: mlflow>=2.11.0
+            - pypi:
+                package: databricks-agents
+        
+        # ────────────────────────────────────────────────────────────────────
+        # TASK 3: Create Vector Search Index
+        # ────────────────────────────────────────────────────────────────────
+        - task_key: create_vector_search_index
+          description: "Step 3: Create vector search index for autocomplete (${var.pipeline_type} sync)"
+          
+          # This task depends on task 2
+          depends_on:
+            - task_key: synthesize_questions
+          
+          job_cluster_key: etl-cluster
+          
+          notebook_task:
+            notebook_path: ${workspace.file_path}/question_synthesis/03_VS_generation
+            source: WORKSPACE
+            base_parameters:
+              catalog_name: ${var.catalog_name}
+              schema_name: ${var.schema_name}
+              table_name: questions_table
+              vs_endpoint_name: ${var.vs_endpoint_name}
+          
+          timeout_seconds: 1800  # 30 minutes
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          retry_on_timeout: true
+          
+          # Python libraries needed for this task
+          libraries:
+            - pypi:
+                package: databricks-vectorsearch
+

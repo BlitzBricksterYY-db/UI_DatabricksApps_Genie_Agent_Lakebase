@@ -1,0 +1,1 @@
+in UI, when there is no row returns from user query, print some message like "SQL executed but 0 row returned. You might want to change your filter condition or query content." in the UI.

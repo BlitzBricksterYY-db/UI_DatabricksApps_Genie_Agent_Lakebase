@@ -1,0 +1,51 @@
+command: ["python", "app.py"]
+env:
+  # ============================================================================
+  # DATABRICKS CONNECTION (Required for App)
+  # ============================================================================
+  - name: 'GENIE_SPACE_ID'
+    value: '01f096815e8b1189b3d4cb4922764481'
+  - name: 'VECTOR_SEARCH_NAME'
+    value: 'yyang.csv_health.questions_table_vs'
+  - name: 'DATABRICKS_HOST'
+    value: 'https://adb-984752964297111.11.azuredatabricks.net/'
+  - name: 'DEBUG_MODE'
+    value: 'false'
+  
+  # ============================================================================
+  # ETL NOTEBOOK PARAMETERS (For question_synthesis pipeline)
+  # ============================================================================
+  
+  # Catalog and Schema (applies to all notebooks)
+  - name: 'ETL_CATALOG_NAME'
+    value: 'yyang'
+  - name: 'ETL_SCHEMA_NAME'
+    value: 'csv_health'
+  
+  # 01_Table_MetaInfo_Update.ipynb - Enhances table metadata with AI comments
+  - name: 'ETL_SOURCE_TABLE_NAME'
+    value: 'genie_example_data_apc'
+  - name: 'ETL_DESTINATION_TABLE_SUFFIX'
+    value: '_ai_comment'
+  
+  # 02_Synthesize_Questions.ipynb - Generates synthetic BI questions
+  - name: 'ETL_AI_COMMENT_TABLE_NAME'
+    value: 'genie_example_data_apc_ai_comment'
+  - name: 'ETL_QUESTIONS_TABLE_NAME'
+    value: 'questions_table'
+  - name: 'ETL_NUM_SYNTHETIC_QUESTIONS'
+    value: '200'
+  - name: 'ETL_LLM_ENDPOINT'
+    value: 'databricks-llama-4-maverick'
+  - name: 'ETL_SEED_QUESTIONS_PATH'
+    value: '/Volumes/yyang/csv_health/data/Questions (Sheet1).csv'
+  
+  # 03_VS_generation.ipynb - Creates vector search index
+  - name: 'ETL_VS_ENDPOINT_NAME'
+    value: 'genai_demo_endpoint'
+  - name: 'ETL_EMBEDDING_MODEL'
+    value: 'databricks-gte-large-en'
+  - name: 'ETL_PIPELINE_TYPE'
+    value: 'Continuous'
+  
+

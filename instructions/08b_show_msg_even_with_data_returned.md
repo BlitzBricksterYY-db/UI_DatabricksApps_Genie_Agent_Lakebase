@@ -1,0 +1,1 @@
+as long as the Genie response contents a msg or text, whether in the attachment or in the "answer" or "content" field, print it out before any table rendering.

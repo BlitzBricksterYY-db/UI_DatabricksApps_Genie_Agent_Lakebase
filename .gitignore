@@ -1,0 +1,15 @@
+.env
+__pycache__/
+cmd_line_shortcuts/
+.venv/
+genai_data_assistant.egg-info/
+*.pyc
+*.log
+.databricks/
+.venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+venv/
+.venv

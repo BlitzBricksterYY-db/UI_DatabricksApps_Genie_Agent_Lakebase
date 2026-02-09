@@ -1,0 +1,1 @@
+parameterize the notebooks in question_synthesis, include these variables in .env and data.yaml.

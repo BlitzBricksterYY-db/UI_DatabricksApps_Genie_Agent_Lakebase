@@ -1,0 +1,1 @@
+I found when I ask new msgs, the previous msg's feedback button colored will become inactive (restored). I want to keep them still active color.

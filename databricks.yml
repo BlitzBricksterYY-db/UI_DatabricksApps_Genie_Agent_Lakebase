@@ -1,0 +1,159 @@
+# Databricks Asset Bundle Configuration
+# GenAI Data Assistant
+# Main configuration file - includes modular resource definitions
+
+bundle:
+  name: genai_data_assistant
+
+# Workspace configuration
+workspace:
+  host: https://adb-984752964297111.11.azuredatabricks.net/
+
+# File sync configuration
+sync:
+  include:
+    - "*.py"
+    - "requirements.txt"
+    - "app.yaml"
+    - "question_synthesis/*.ipynb"  # ETL notebooks for the pipeline
+  exclude:
+    - ".venv/**"
+    - "__pycache__/**"
+    - "*.pyc"
+    - "*.log"
+    - ".git/**"
+    - ".env"
+    - "*.md"
+    - "test_*.py"
+    - "tests/**"
+    - "instructions/**"
+    - "instructions_template/**"
+    - "cmd_line_shortcuts/**"
+    - "run_app_test.py"
+    - "verify_negative_comments.py"
+    - "start.sh"
+    - "deploy.sh"
+    - "bundle_cleanup.sh"
+
+# Include modular resource definitions
+include:
+  - resources/*.yml
+
+# ============================================================================
+# TARGETS - Development and Production Environments
+# ============================================================================
+
+targets:
+  # ──────────────────────────────────────────────────────────────────────────
+  # Development Environment (Default)
+  # ──────────────────────────────────────────────────────────────────────────
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-984752964297111.11.azuredatabricks.net/
+    
+    variables:
+      # App Configuration
+      genie_space_id: 01f096815e8b1189b3d4cb4922764481
+      vector_search_name: yyang.csv_health.questions_table_vs
+      debug_mode: "true"
+      
+      # ETL Configuration
+      catalog_name: yyang
+      schema_name: csv_health
+      etl_source_table: genie_example_data_apc
+      num_synthetic_questions: "200"
+      llm_endpoint: databricks-llama-4-maverick
+      vs_endpoint_name: can-be-empty
+      embedding_model: databricks-gte-large-en
+      pipeline_type: Continuous
+      seed_questions_path: /Volumes/yyang/csv_health/data/Questions (Sheet1).csv
+      
+      # Cluster for ETL jobs (Azure node types)
+      cluster_node_type: Standard_DS3_v2
+      cluster_workers: 2
+      notification_email: your-team@your-company.com
+  
+  # ──────────────────────────────────────────────────────────────────────────
+  # Production Environment
+  # ──────────────────────────────────────────────────────────────────────────
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-984752964297111.11.azuredatabricks.net/
+      root_path: /Workspace/Users/yang.yang@databricks.com/.bundle/${bundle.name}/${bundle.target}
+    
+    variables:
+      # App Configuration
+      genie_space_id: 01f096815e8b1189b3d4cb4922764481
+      vector_search_name: production.csv_health.questions_table_vs
+      debug_mode: "false"
+      
+      # ETL Configuration
+      catalog_name: yyang
+      schema_name: csv_health
+      etl_source_table: genie_example_data_apc
+      num_synthetic_questions: "200"
+      llm_endpoint: databricks-llama-4-maverick
+      vs_endpoint_name: can-be-empty
+      embedding_model: databricks-gte-large-en
+      pipeline_type: Continuous
+      seed_questions_path: /Volumes/production/csv_health/data/Questions (Sheet1).csv
+      
+      # Cluster for ETL jobs (larger for production)
+      cluster_node_type: Standard_DS4_v2
+      cluster_workers: 4
+      notification_email: your-team@your-company.com
+
+# ============================================================================
+# VARIABLES - Shared across all targets
+# ============================================================================
+
+variables:
+  # App Variables
+  genie_space_id:
+    description: "Databricks Genie Space ID for natural language queries"
+  
+  vector_search_name:
+    description: "Vector search index name for autocomplete suggestions"
+  
+  debug_mode:
+    description: "Enable debug mode (true/false) - enables hot-reload and detailed logging"
+  
+  # ETL Variables
+  catalog_name:
+    description: "Unity Catalog name for data storage"
+  
+  schema_name:
+    description: "Database schema name"
+  
+  etl_source_table:
+    description: "Source table name for ETL pipeline (without catalog/schema prefix)"
+  
+  num_synthetic_questions:
+    description: "Number of synthetic questions to generate (e.g., 200 for dev, 500 for prod)"
+  
+  llm_endpoint:
+    description: "LLM model endpoint for question synthesis"
+  
+  vs_endpoint_name:
+    description: "Vector search endpoint name (unique per environment)"
+  
+  embedding_model:
+    description: "Embedding model endpoint for vector search"
+  
+  pipeline_type:
+    description: "Vector search pipeline sync type (Continuous or Triggered)"
+  
+  seed_questions_path:
+    description: "Path to seed questions CSV file in Databricks Volumes"
+  
+  cluster_node_type:
+    description: "Azure VM node type for ETL cluster (e.g., Standard_DS3_v2)"
+  
+  cluster_workers:
+    description: "Number of worker nodes for ETL cluster (e.g., 2 for dev, 4 for prod)"
+  
+  notification_email:
+    description: "Email address for job failure notifications"

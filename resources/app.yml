@@ -1,0 +1,18 @@
+# Databricks App Resource
+# GenAI Data Assistant - Dash Web Application
+
+resources:
+  apps:
+    genai_data_assistant:
+      name: genai-data-assistant-${bundle.target}
+      description: "GenAI Data Assistant - AI-powered data chatbot (${bundle.target} environment)"
+      
+      # Source code path - syncs all Python files from project root
+      source_code_path: ${workspace.file_path}
+      
+      # App configuration is automatically loaded from app.yaml in the root directory
+      # The app.yaml file contains:
+      # - Command to run (python app.py)
+      # - Environment variables for the app
+      # - Resource requirements
+

@@ -1,0 +1,1 @@
+I have converted the ETL notebooks in question_synthesis from ipynb to .py, finish the task of parameterizing the notebooks according to the instructions in README_ETL_PARAMETERS.md. Update the instructions in README_ETL_PARAMETERS.md to reflect the changes.

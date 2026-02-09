@@ -1,0 +1,1 @@
+currently the main panel for showing Genie result is too large and will sometimes block the autoprompt popup window, could you optimize to have the main panel dynamic size and wont block?

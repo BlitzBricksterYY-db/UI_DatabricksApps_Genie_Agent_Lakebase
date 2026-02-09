@@ -1,0 +1,5 @@
+bundle the whole project as a Databricks Asset Bundles. test if the bundle works.
+
+please include the ETL pipeline and the App.
+
+please have two targets, dev and prod. make current env settings as default and for dev.

@@ -38,8 +38,8 @@ fi
 if [ -z "$DATABRICKS_HOST" ]; then
     echo "   ⚠️  DATABRICKS_HOST not set"
 fi
-if [ -z "$DATABRICKS_TOKEN" ]; then
-    echo "   ⚠️  DATABRICKS_TOKEN not set"
+if [ -z "$DATABRICKS_TOKEN" ] && ([ -z "$DATABRICKS_CLIENT_ID" ] || [ -z "$DATABRICKS_CLIENT_SECRET" ]); then
+    echo "   ⚠️  Neither DATABRICKS_TOKEN nor DATABRICKS_CLIENT_ID/SECRET set"
 fi
 if [ -z "$VECTOR_SEARCH_NAME" ]; then
     echo "   ⚠️  VECTOR_SEARCH_NAME not set"
@@ -67,5 +67,9 @@ echo "🌐 Starting application..."
 echo "   Open browser: http://localhost:$PORT"
 echo "   Press Ctrl+C to stop"
 echo ""
+
+# Unset conflicting environment variables that might be in the shell
+unset DATABRICKS_TOKEN
+unset DATABRICKS_CONFIG_PROFILE
 
 python app.py

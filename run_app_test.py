@@ -37,9 +37,12 @@ def main():
     required_vars = {
         'GENIE_SPACE_ID': 'Genie Space ID',
         'DATABRICKS_HOST': 'Databricks Host',
-        'DATABRICKS_TOKEN': 'Databricks Token',
         'VECTOR_SEARCH_NAME': 'Vector Search Index Name',
     }
+    
+    # Check for either DATABRICKS_TOKEN or (DATABRICKS_CLIENT_ID and DATABRICKS_CLIENT_SECRET)
+    has_token = bool(os.getenv('DATABRICKS_TOKEN'))
+    has_sp = bool(os.getenv('DATABRICKS_CLIENT_ID')) and bool(os.getenv('DATABRICKS_CLIENT_SECRET'))
     
     all_set = True
     for var, description in required_vars.items():
@@ -50,6 +53,18 @@ def main():
         else:
             print(f"   ✗ {var}: NOT SET")
             all_set = False
+    
+    if has_token:
+        token = os.getenv('DATABRICKS_TOKEN')
+        display_token = token[:10] + "..." + token[-10:] if len(token) > 20 else token
+        print(f"   ✓ DATABRICKS_TOKEN: {display_token}")
+    elif has_sp:
+        client_id = os.getenv('DATABRICKS_CLIENT_ID')
+        print(f"   ✓ DATABRICKS_CLIENT_ID: {client_id}")
+        print(f"   ✓ DATABRICKS_CLIENT_SECRET: ********")
+    else:
+        print(f"   ✗ DATABRICKS_TOKEN or (CLIENT_ID/SECRET): NOT SET")
+        all_set = False
     
     optional_vars = {
         'DEBUG_MODE': 'Debug Mode',
@@ -71,6 +86,12 @@ def main():
     # Try to import and initialize the app
     print_header("🚀 Application Initialization")
     
+    # Unset conflicting environment variables for diagnostics
+    if 'DATABRICKS_TOKEN' in os.environ:
+        del os.environ['DATABRICKS_TOKEN']
+    if 'DATABRICKS_CONFIG_PROFILE' in os.environ:
+        del os.environ['DATABRICKS_CONFIG_PROFILE']
+
     try:
         print("   Loading modules...")
         import dash
